@@ -15,9 +15,15 @@ function typeTag(t) { return `<span class="type" style="background:${TYPE_COL[t]
 
 // ------------------------------------------------------------------ visor 3D
 const stage = $('stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-stage.appendChild(renderer.domElement);
+let renderer, NO3D = false;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  stage.appendChild(renderer.domElement);
+} catch (e) {
+  NO3D = true; const c = document.createElement('canvas');
+  renderer = { domElement: c, setSize() {}, render() {} };
+}
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 5000);
 const controls = new THREE.OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = 1.2;
@@ -32,6 +38,7 @@ function getTex(u) {
 }
 let showToken = 0;
 async function showModel(id, shiny) {
+  if (NO3D) { $('stageMsg').textContent = 'Tu navegador no puede mostrar el modelo 3D'; return; }
   const tok = ++showToken;
   if (model) { scene.remove(model); model = null; }
   anims = {}; animName = null;
