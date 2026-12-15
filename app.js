@@ -119,18 +119,18 @@ function renderEditor(reloadModel) {
   fillSelect($('nature'), D.nat.map(n => [n[0], n[1] + (n[2] !== n[3] ? ` (+${STAT_N[n[2]]}, −${STAT_N[n[3]]})` : '')]), s.nature);
   $('item').value = s.item ? (D.items.find(x => x[0] === s.item) || [, s.item])[1] : '';
   // movimientos
-  const dl = s.free ? 'mvAll' : 'mvLegal';
-  $('mvLegal').innerHTML = m ? m.m.map(i => D.moves[i]).sort((a, b) => a[1].localeCompare(b[1])).map(x => `<option value="${esc(x[1])}">`).join('') : '';
+  const pool = (s.free ? D.moves : (m ? m.m.map(i => D.moves[i]) : [])).slice().sort((a, b) => a[1].localeCompare(b[1]));
+  const legalSet = new Set(legalMoves(s));
   $('moves').innerHTML = [0, 1, 2, 3].map(k => {
     const mv = moveById[s.moves[k]];
-    return `<div class="mv"><input data-k="${k}" list="${dl}" placeholder="Movimiento ${k + 1}" value="${esc(mv ? mv[1] : '')}" ${m ? '' : 'disabled'}><div class="info">${mv ? moveInfo(mv) : ''}</div></div>`;
+    const taken = new Set(s.moves.filter((x, j) => x && j !== k));
+    let opts = `<option value="">Movimiento ${k + 1}</option>`;
+    if (mv && !legalSet.has(mv[0])) opts += `<option value="${esc(mv[0])}" selected>⚠ ${esc(mv[1])} (no lo aprende)</option>`;
+    opts += pool.filter(x => !taken.has(x[0])).map(x => `<option value="${esc(x[0])}"${mv && mv[0] === x[0] ? ' selected' : ''}>${esc(x[1])}</option>`).join('');
+    return `<div class="mv"><select data-k="${k}" ${m ? '' : 'disabled'}>${opts}</select><div class="info">${mv ? moveInfo(mv) : ''}</div></div>`;
   }).join('');
-  [...$('moves').querySelectorAll('input')].forEach(inp => inp.onchange = () => {
-    const k = +inp.dataset.k, v = inp.value.trim();
-    const hit = moveByName[norm(v)];
-    s.moves[k] = v ? (hit ? hit[0] : '?' + v) : '';
-    if (v && !hit) toast('Ese movimiento no existe');
-    else if (hit && !legalMoves(s).includes(hit[0])) toast('No lo aprende: marca el objeto de movimientos libres si lo usa');
+  [...$('moves').querySelectorAll('select')].forEach(sel => sel.onchange = () => {
+    s.moves[+sel.dataset.k] = sel.value;
     renderSlots(); renderEditor(false);
   });
   renderStats();
@@ -219,7 +219,7 @@ function showdown(t, player) {
     if (ev) out += `EVs: ${ev}\n`;
     out += `Naturaleza ${n ? n[1] : s.nature}\n`;
     if (iv) out += `IVs: ${iv}\n`;
-    if (s.free) out += '(Objeto de movimientos y habilidad libres)\n';
+    if (s.free) out += '(Pergamino: movimientos y habilidad libres)\n';
     out += s.moves.filter(Boolean).map(x => `- ${moveById[x] ? moveById[x][1] : x.replace(/^\?/, '')}`).join('\n');
     return out;
   }).join('\n\n');
