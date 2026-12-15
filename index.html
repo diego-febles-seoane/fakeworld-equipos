@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FakeWorld II · Equipos</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>FakeWorld II <span>· Equipos</span></h1>
+  <nav>
+    <button id="tabBuild" class="tab on">Mi equipo</button>
+    <button id="tabAll" class="tab">Equipos de todos</button>
+  </nav>
+</header>
+
+<main id="build">
+  <section class="who">
+    <label>Tu nombre <input id="player" maxlength="24" placeholder="Nombre del jugador" autocomplete="nickname"></label>
+    <label>Clave <input id="pin" type="password" maxlength="12" placeholder="Para que nadie toque tu equipo"></label>
+    <button id="load" class="ghost">Cargar mi equipo</button>
+    <span class="rules">Nivel 50 · Sin repetir Pokémon · EVs máx. 510 (252 por estadística)</span>
+  </section>
+
+  <section class="slots" id="slots"></section>
+
+  <section class="editor" id="editor">
+    <div class="stage-wrap">
+      <div id="stage"><div id="stageMsg">Elige un Pokémon</div></div>
+      <div class="stage-bar">
+        <label class="chk"><input type="checkbox" id="shiny"> Shiny</label>
+        <span id="animInfo"></span>
+      </div>
+    </div>
+
+    <div class="form">
+      <div class="pick">
+        <input id="search" placeholder="Buscar Pokémon, forma o tipo…" autocomplete="off">
+        <div id="results"></div>
+      </div>
+      <div id="monHead" class="mon-head"></div>
+
+      <div class="grid2">
+        <label>Habilidad <select id="ability"></select></label>
+        <label>Objeto <input id="item" list="itemList" placeholder="Ninguno"></label>
+        <label>Naturaleza <select id="nature"></select></label>
+        <label class="chk free"><input type="checkbox" id="free"> Usa el objeto de movimientos y habilidad libres</label>
+      </div>
+
+      <h3>Movimientos</h3>
+      <div class="moves" id="moves"></div>
+
+      <h3>Estadísticas <small>(nivel 50)</small> <span id="evLeft" class="evleft"></span></h3>
+      <div class="stats" id="stats"></div>
+    </div>
+  </section>
+
+  <section class="save">
+    <button id="save">Guardar equipo</button>
+    <button id="export" class="ghost">Copiar en formato Showdown</button>
+    <span id="saveMsg"></span>
+  </section>
+</main>
+
+<main id="all" hidden>
+  <div class="all-bar"><input id="allSearch" placeholder="Buscar jugador o Pokémon…"><button id="reload" class="ghost">Actualizar</button></div>
+  <div id="teams"></div>
+</main>
+
+<datalist id="itemList"></datalist>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="config.js"></script>
+<script src="viewer_core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

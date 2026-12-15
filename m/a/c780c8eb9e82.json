@@ -1,0 +1,1 @@
+{"animations":{"animation.x.idle":{"bones":{"head_ai":{"rotation":[-12.5,0,0]},"jaw":{"rotation":[42.5,0,0]},"neck":{"position":[0,0.5,0],"rotation":[7.5,0,0]},"pupil_left":{"position":[-0.02,0,-0.3]},"pupil_right":{"position":[0,0,0.2]},"wing_closed_left":{"scale":0},"wing_open_left":{"rotation":[-60.2511,6.37102,-23.91751]},"wing_open_right":{"scale":0}},"loop":true}}}

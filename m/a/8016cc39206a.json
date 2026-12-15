@@ -1,0 +1,1 @@
+{"animations":{"animation.x.idle":{"bones":{"body":{"position":["-2+math.cos(q.anim_time*90*1)*-2","4+math.sin(q.anim_time*90*2)*-1","math.sin(q.anim_time*90*1-70)*1"],"rotation":["7.3411+math.sin(q.anim_time*90*1)*-4","54.7636+math.sin(q.anim_time*90*2-120)*3","6.0144+math.cos(q.anim_time*90*1-90)*6"]}},"loop":true}}}

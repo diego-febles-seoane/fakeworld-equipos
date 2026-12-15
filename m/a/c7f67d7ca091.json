@@ -1,0 +1,1 @@
+{"animations":{"animation.x.idle":{"bones":{"antenna_left":{"rotation":[12.5,0,0]},"antenna_left2":{"rotation":[-7.5,0,0]},"antenna_right":{"rotation":[12.5,0,0]},"antenna_right2":{"rotation":[-7.5,0,0]},"butt":{"position":[0,0,0]},"combee":{"position":[0,1,0]},"wing_left":{"rotation":[0,0,-10]},"wing_right":{"rotation":[0,0,10]}},"loop":"hold_on_last_frame"}}}

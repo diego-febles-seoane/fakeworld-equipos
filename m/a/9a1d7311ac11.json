@@ -1,0 +1,1 @@
+{"animations":{"animation.x.idle":{"loop":true,"bones":{"torso":{"rotation":["0+Math.cos((query.anim_time) * 90 * 1 - 90) * -2",0,0],"position":[0,"0+Math.cos((query.anim_time) * 90 * 1) * 0.3",0]},"head":{"rotation":["0+Math.cos((query.anim_time) * 90 * 1 - 45) * 3",0,0]},"leg_left":{"rotation":[0,-15,0]},"leg_right":{"rotation":[0,15,0]},"wings_open":{"scale":0}}}}}

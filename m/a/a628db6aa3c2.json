@@ -1,0 +1,1 @@
+{"animations":{"animation.x.idle":{"bones":{"torso":{"rotation":[0,0,"2.5*math.sin(q.anim_time*1.5*90)"]}},"loop":true}}}

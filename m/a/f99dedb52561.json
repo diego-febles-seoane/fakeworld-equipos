@@ -1,0 +1,1 @@
+{"animations":{"animation.x.idle":{"bones":{"chest":{"rotation":[0,2.5,0]},"head":{"rotation":[0,7.5,0]},"left_eyelid_half":{"position":[0,0,-0.1]},"left_pupil":{"position":[-0.3,0,0]},"right_eyelid_half":{"position":[0,0,-0.1]},"right_pupil":{"position":[-0.7,0,0]},"tail1":{"rotation":[0,-2.5,0]},"tail2":{"rotation":[0,-2.5,0]},"throat":{"position":[0,2,0]}},"loop":true}}}

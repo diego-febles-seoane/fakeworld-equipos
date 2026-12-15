@@ -1,0 +1,1 @@
+{"animations":{"animation.x.idle":{"bones":{"arm_left":{"rotation":[0,0,45]},"arm_left2":{"rotation":[0,0,-10]},"arm_right":{"rotation":[0,0,-45]},"arm_right2":{"rotation":[0,0,10]},"hand_left":{"rotation":[0,0,-10]},"hand_right":{"rotation":[0,0,10]}},"loop":true}}}
