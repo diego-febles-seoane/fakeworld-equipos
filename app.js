@@ -106,32 +106,91 @@ function renderSlots() {
   [...$('slots').children].forEach(el => el.onclick = () => { cur = +el.dataset.i; renderSlots(); renderEditor(true); });
 }
 function fillSelect(sel, opts, val) { sel.innerHTML = opts.map(([v, t]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(t)}</option>`).join(''); }
+
+// ------------------------------------------------------------------ desplegable con buscador
+const pop = document.createElement('div'); pop.id = 'pickPop'; pop.innerHTML = '<input placeholder="Escribe para buscar…" autocomplete="off"><ul></ul>';
+document.body.appendChild(pop);
+const popIn = pop.querySelector('input'), popUl = pop.querySelector('ul');
+let popState = null;
+function picker(host, o) {
+  const curOpt = o.value ? o.options.find(x => x.v === o.value) : null;
+  const label = curOpt ? curOpt.t : (o.value && o.missing ? o.missing(o.value) : '');
+  host.className = 'pick' + (o.disabled ? ' dis' : '') + (curOpt && curOpt.bad ? ' bad' : '');
+  host.innerHTML = `<span class="${label ? '' : 'ph'}">${esc(label || o.placeholder || 'Elige…')}</span><i>▾</i>`;
+  host.onclick = () => { if (!o.disabled) openPick(host, o); };
+}
+function openPick(host, o) {
+  popState = { host, o, sel: 0, list: [] };
+  const r = host.getBoundingClientRect(), w = Math.max(r.width, 260);
+  pop.style.display = 'block';
+  pop.style.width = Math.min(w, innerWidth - 16) + 'px';
+  pop.style.left = Math.max(8, Math.min(r.left, innerWidth - Math.min(w, innerWidth - 16) - 8)) + 'px';
+  const below = innerHeight - r.bottom;
+  if (below < 260 && r.top > below) { pop.style.top = ''; pop.style.bottom = (innerHeight - r.top + 4) + 'px'; }
+  else { pop.style.bottom = ''; pop.style.top = (r.bottom + 4) + 'px'; }
+  popIn.value = ''; filterPick(); popIn.focus();
+}
+function closePick() { pop.style.display = 'none'; popState = null; }
+function filterPick() {
+  const { o } = popState, q = norm(popIn.value.trim());
+  let list = o.options;
+  if (q) {
+    const g = [[], [], [], []];
+    for (const x of list) {
+      const n = x._n || (x._n = norm(x.t)), k = x._k || (x._k = norm(x.k || ''));
+      if (n.startsWith(q)) g[0].push(x); else if (n.includes(' ' + q)) g[1].push(x); else if (n.includes(q)) g[2].push(x); else if (k.includes(q)) g[3].push(x);
+    }
+    list = g.flat();
+  }
+  popState.list = list.slice(0, 300); popState.sel = Math.max(0, popState.list.findIndex(x => x.v === o.value));
+  if (q) popState.sel = 0;
+  popUl.innerHTML = popState.list.length ? popState.list.map((x, i) => `<li data-i="${i}" class="${i === popState.sel ? 'on' : ''}${x.v === o.value ? ' cur' : ''}">${esc(x.t)}${x.sub ? `<small>${x.sub}</small>` : ''}</li>`).join('') : '<li class="none">Nada coincide</li>';
+  const on = popUl.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+function choosePick(i) { const st = popState, x = st && st.list[i]; if (!x) return; closePick(); st.o.onPick(x.v); }
+popIn.oninput = filterPick;
+popIn.onkeydown = e => {
+  if (!popState) return;
+  const n = popState.list.length;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); popState.sel = (popState.sel + (e.key === 'ArrowDown' ? 1 : n - 1)) % Math.max(n, 1);
+    [...popUl.children].forEach((li, i) => li.classList.toggle('on', i === popState.sel));
+    const on = popUl.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') { e.preventDefault(); choosePick(popState.sel); }
+  else if (e.key === 'Escape') closePick();
+};
+popUl.onmousedown = e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); choosePick(+li.dataset.i); } };
+document.addEventListener('mousedown', e => { if (popState && !pop.contains(e.target) && !popState.host.contains(e.target)) closePick(); });
+addEventListener('resize', () => popState && closePick());
+document.addEventListener('scroll', e => { if (popState && !pop.contains(e.target)) closePick(); }, true);
+const typeName = t => D.types[t] || t;
+const catName = c => ({ Ph: 'Físico', Sp: 'Especial', St: 'Estado' }[c] || c);
+const moveOpt = x => ({ v: x[0], t: x[1], k: typeName(x[2]) + ' ' + catName(x[3]), sub: `${esc(typeName(x[2]))} · ${catName(x[3])}${x[4] ? ' · ' + x[4] : ''}` });
 function renderEditor(reloadModel) {
   const s = team[cur], m = monById[s.id];
   $('monHead').innerHTML = m ? `<h2>${esc(m.n)}</h2>${m.t.map(typeTag).join('')} <button class="ghost" id="clearSlot" style="float:right;padding:4px 10px">Quitar</button>` : '<p style="color:var(--mut)">Busca un Pokémon para este hueco.</p>';
   if (m) $('clearSlot').onclick = () => { team[cur] = blank(); renderAll(true); };
   $('free').checked = s.free; $('shiny').checked = s.shiny;
   const ab = legalAbils(s), hid = new Set(m ? m.h : []);
-  const abOpts = [['', '— Elige —'], ...ab.map(a => [a, (D.abil[a] ? D.abil[a][0] : a) + (hid.has(a) && !s.free ? ' (oculta)' : '')])];
-  if (s.free) abOpts.sort((x, y) => x[0] === '' ? -1 : y[0] === '' ? 1 : x[1].localeCompare(y[1]));
-  fillSelect($('ability'), abOpts, s.ability);
-  $('ability').title = s.ability && D.abil[s.ability] ? D.abil[s.ability][1] : '';
-  fillSelect($('nature'), D.nat.map(n => [n[0], n[1] + (n[2] !== n[3] ? ` (+${STAT_N[n[2]]}, −${STAT_N[n[3]]})` : '')]), s.nature);
-  $('item').value = s.item ? (D.items.find(x => x[0] === s.item) || [, s.item])[1] : '';
+  const abOpts = ab.map(a => ({ v: a, t: (D.abil[a] ? D.abil[a][0] : a) + (hid.has(a) && !s.free ? ' (oculta)' : ''), sub: D.abil[a] ? esc(D.abil[a][1]).slice(0, 140) : '' }));
+  if (s.free) abOpts.sort((x, y) => x.t.localeCompare(y.t));
+  picker($('ability'), { options: abOpts, value: s.ability, placeholder: 'Elige habilidad', disabled: !m,
+    missing: v => '⚠ ' + (D.abil[v] ? D.abil[v][0] : v) + ' (no permitida)',
+    onPick: v => { s.ability = v; renderSlots(); renderEditor(false); } });
+  picker($('nature'), { options: D.nat.map(n => ({ v: n[0], t: n[1] + (n[2] !== n[3] ? ` (+${STAT_N[n[2]]}, −${STAT_N[n[3]]})` : '') })), value: s.nature, disabled: !m,
+    onPick: v => { s.nature = v; renderEditor(false); } });
+  picker($('item'), { options: [{ v: '', t: 'Ninguno' }, ...D.items.map(x => ({ v: x[0], t: x[1] }))], value: s.item, placeholder: 'Ninguno', disabled: !m,
+    onPick: v => { s.item = v; renderSlots(); renderEditor(false); } });
   // movimientos
   const pool = (s.free ? D.moves : (m ? m.m.map(i => D.moves[i]) : [])).slice().sort((a, b) => a[1].localeCompare(b[1]));
   const legalSet = new Set(legalMoves(s));
-  $('moves').innerHTML = [0, 1, 2, 3].map(k => {
-    const mv = moveById[s.moves[k]];
-    const taken = new Set(s.moves.filter((x, j) => x && j !== k));
-    let opts = `<option value="">Movimiento ${k + 1}</option>`;
-    if (mv && !legalSet.has(mv[0])) opts += `<option value="${esc(mv[0])}" selected>⚠ ${esc(mv[1])} (no lo aprende)</option>`;
-    opts += pool.filter(x => !taken.has(x[0])).map(x => `<option value="${esc(x[0])}"${mv && mv[0] === x[0] ? ' selected' : ''}>${esc(x[1])}</option>`).join('');
-    return `<div class="mv"><select data-k="${k}" ${m ? '' : 'disabled'}>${opts}</select><div class="info">${mv ? moveInfo(mv) : ''}</div></div>`;
-  }).join('');
-  [...$('moves').querySelectorAll('select')].forEach(sel => sel.onchange = () => {
-    s.moves[+sel.dataset.k] = sel.value;
-    renderSlots(); renderEditor(false);
+  $('moves').innerHTML = [0, 1, 2, 3].map(k => `<div class="mv"><div data-k="${k}"></div><div class="info">${moveById[s.moves[k]] ? moveInfo(moveById[s.moves[k]]) : ''}</div></div>`).join('');
+  [0, 1, 2, 3].forEach(k => {
+    const mv = moveById[s.moves[k]], taken = new Set(s.moves.filter((x, j) => x && j !== k));
+    const opts = [{ v: '', t: '— Ninguno —' }, ...pool.filter(x => !taken.has(x[0])).map(moveOpt)];
+    picker($('moves').querySelector(`[data-k="${k}"]`), { options: opts, value: s.moves[k], placeholder: `Movimiento ${k + 1}`, disabled: !m,
+      missing: v => '⚠ ' + (mv ? mv[1] : v) + ' (no lo aprende)',
+      onPick: v => { s.moves[k] = v; renderSlots(); renderEditor(false); } });
   });
   renderStats();
   if (reloadModel) showModel(s.id, s.shiny);
@@ -196,14 +255,6 @@ $('search').onkeydown = e => {
 };
 $('search').onblur = () => setTimeout(() => $('results').style.display = 'none', 150);
 
-$('ability').onchange = () => { team[cur].ability = $('ability').value; renderSlots(); renderEditor(false); };
-$('nature').onchange = () => { team[cur].nature = $('nature').value; renderStats(); };
-$('item').onchange = () => {
-  const v = $('item').value.trim(), hit = itemByName[norm(v)];
-  team[cur].item = v ? (hit ? hit[0] : '?' + v) : '';
-  if (v && !hit) toast('Ese objeto no existe en el servidor');
-  renderSlots();
-};
 $('free').onchange = () => { team[cur].free = $('free').checked; renderSlots(); renderEditor(false); };
 $('shiny').onchange = () => { team[cur].shiny = $('shiny').checked; showModel(team[cur].id, team[cur].shiny); };
 

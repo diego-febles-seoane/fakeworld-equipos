@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FakeWorld II · Equipos</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header>
@@ -42,9 +42,9 @@
       <div id="monHead" class="mon-head"></div>
 
       <div class="grid2">
-        <label>Habilidad <select id="ability"></select></label>
-        <label>Objeto <input id="item" list="itemList" placeholder="Ninguno"></label>
-        <label>Naturaleza <select id="nature"></select></label>
+        <label>Habilidad <div id="ability"></div></label>
+        <label>Objeto <div id="item"></div></label>
+        <label>Naturaleza <div id="nature"></div></label>
         <label class="chk free"><input type="checkbox" id="free"> Usa el pergamino (cualquier movimiento y habilidad)</label>
       </div>
 
@@ -75,6 +75,6 @@
 <script src="lib/OrbitControls.js"></script>
 <script src="config.js"></script>
 <script src="viewer_core.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
