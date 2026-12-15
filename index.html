@@ -4,77 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FakeWorld II · Equipos</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header>
   <h1>FakeWorld II <span>· Equipos</span></h1>
   <nav>
-    <button id="tabBuild" class="tab on">Mi equipo</button>
-    <button id="tabAll" class="tab">Equipos de todos</button>
+    <button id="tabBuild" class="mcbtn on">Mi equipo</button>
+    <button id="tabAll" class="mcbtn">Equipos de todos</button>
   </nav>
 </header>
 
 <main id="build">
-  <section class="who">
-    <label>Tu nombre <input id="player" maxlength="24" placeholder="Nombre del jugador" autocomplete="nickname"></label>
-    <label>Clave <input id="pin" type="password" maxlength="12" placeholder="Para que nadie toque tu equipo"></label>
-    <button id="load" class="ghost">Cargar mi equipo</button>
-    <span class="rules">Nivel 50 · Sin repetir Pokémon · EVs máx. 510 (252 por estadística)</span>
+  <section class="bar">
+    <input id="player" maxlength="24" placeholder="Tu nombre" autocomplete="nickname">
+    <input id="pin" type="password" maxlength="12" placeholder="Clave">
+    <button id="load" class="mcbtn">Cargar</button>
+    <button id="save" class="mcbtn go">Guardar</button>
+    <button id="del" class="mcbtn bad">Eliminar</button>
+    <button id="export" class="mcbtn">Copiar Showdown</button>
   </section>
+  <p class="rules">Nivel 50 · Sin repetir Pokémon · EVs máx. 510 (252 por estadística) · <span id="saveMsg"></span></p>
 
-  <section class="slots" id="slots"></section>
-
-  <section class="editor" id="editor">
-    <div class="stage-wrap">
-      <div id="stage"><div id="stageMsg">Elige un Pokémon</div></div>
-      <div class="stage-bar">
-        <label class="chk"><input type="checkbox" id="shiny"> Shiny</label>
-        <span id="animInfo"></span>
-      </div>
+  <section class="gui" id="gui">
+    <div class="pn pl" id="pl">
+      <div class="t6 lvl">Nv. 50</div>
+      <div class="nm" id="monName"></div>
+      <div class="shiny" id="shinyBtn" title="Shiny"></div>
+      <div class="pbg"></div>
+      <div id="stage"><div id="stageMsg"></div></div>
+      <div class="held"></div>
+      <div class="t6 itemtx" id="itemBtn"></div>
+      <div class="ltypes" id="ltypes"></div>
+      <div class="t5 lbtn" id="clearSlot">Quitar</div>
     </div>
-
-    <div class="form">
-      <div class="pick">
-        <input id="search" placeholder="Buscar Pokémon, forma o tipo…" autocomplete="off">
-        <div id="results"></div>
+    <div class="pn pm" id="pm">
+      <div class="tabs">
+        <div class="tb" data-t="info">Datos</div>
+        <div class="tb" data-t="moves">Movs.</div>
+        <div class="tb" data-t="stats">Stats</div>
       </div>
-      <div id="monHead" class="mon-head"></div>
-
-      <div class="grid2">
-        <label>Habilidad <div id="ability"></div></label>
-        <label>Objeto <div id="item"></div></label>
-        <label>Naturaleza <div id="nature"></div></label>
-        <label class="chk free"><input type="checkbox" id="free"> Usa el pergamino (cualquier movimiento y habilidad)</label>
-      </div>
-
-      <h3>Movimientos</h3>
-      <div class="moves" id="moves"></div>
-
-      <h3>Estadísticas <small>(nivel 50)</small> <span id="evLeft" class="evleft"></span></h3>
-      <div class="stats" id="stats"></div>
+      <div class="tab" id="tabBody"></div>
     </div>
-  </section>
-
-  <section class="save">
-    <button id="save">Guardar equipo</button>
-    <button id="export" class="ghost">Copiar en formato Showdown</button>
-    <span id="saveMsg"></span>
+    <div class="pn pr" id="pr">
+      <div class="t6 prh">Equipo</div>
+      <div class="party" id="party"></div>
+    </div>
   </section>
 </main>
 
 <main id="all" hidden>
-  <div class="all-bar"><input id="allSearch" placeholder="Buscar jugador o Pokémon…"><button id="reload" class="ghost">Actualizar</button></div>
+  <div class="bar"><input id="allSearch" placeholder="Buscar jugador o Pokémon…"><button id="reload" class="mcbtn">Actualizar</button></div>
   <div id="teams"></div>
 </main>
 
-<datalist id="itemList"></datalist>
 <div id="toast"></div>
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
 <script src="config.js"></script>
 <script src="viewer_core.js"></script>
-<script src="app.js?v=6"></script>
+<script src="portrait.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
