@@ -108,7 +108,7 @@ function renderSlots() {
 function fillSelect(sel, opts, val) { sel.innerHTML = opts.map(([v, t]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(t)}</option>`).join(''); }
 
 // ------------------------------------------------------------------ desplegable con buscador
-const pop = document.createElement('div'); pop.id = 'pickPop'; pop.innerHTML = '<input placeholder="Escribe para buscar…" autocomplete="off"><ul></ul>';
+const pop = document.createElement('div'); pop.id = 'pickPop'; pop.innerHTML = '<div class="top"><input placeholder="Escribe para buscar…" autocomplete="off"><button class="x ghost" type="button">✕</button></div><ul></ul>';
 document.body.appendChild(pop);
 const popIn = pop.querySelector('input'), popUl = pop.querySelector('ul');
 let popState = null;
@@ -121,14 +121,17 @@ function picker(host, o) {
 }
 function openPick(host, o) {
   popState = { host, o, sel: 0, list: [] };
-  const r = host.getBoundingClientRect(), w = Math.max(r.width, 260);
   pop.style.display = 'block';
-  pop.style.width = Math.min(w, innerWidth - 16) + 'px';
-  pop.style.left = Math.max(8, Math.min(r.left, innerWidth - Math.min(w, innerWidth - 16) - 8)) + 'px';
-  const below = innerHeight - r.bottom;
-  if (below < 260 && r.top > below) { pop.style.top = ''; pop.style.bottom = (innerHeight - r.top + 4) + 'px'; }
-  else { pop.style.bottom = ''; pop.style.top = (r.bottom + 4) + 'px'; }
-  popIn.value = ''; filterPick(); popIn.focus();
+  if (innerWidth < 700) { pop.className = 'sheet'; pop.style.cssText = 'display:block'; }
+  else {
+    pop.className = '';
+    const r = host.getBoundingClientRect(), w = Math.min(Math.max(r.width, 260), innerWidth - 16);
+    pop.style.width = w + 'px'; pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+    const below = innerHeight - r.bottom;
+    if (below < 260 && r.top > below) { pop.style.top = ''; pop.style.bottom = (innerHeight - r.top + 4) + 'px'; }
+    else { pop.style.bottom = ''; pop.style.top = (r.bottom + 4) + 'px'; }
+  }
+  popIn.value = ''; filterPick(); if (innerWidth >= 700) popIn.focus();
 }
 function closePick() { pop.style.display = 'none'; popState = null; }
 function filterPick() {
@@ -142,7 +145,7 @@ function filterPick() {
     }
     list = g.flat();
   }
-  popState.list = list.slice(0, 300); popState.sel = Math.max(0, popState.list.findIndex(x => x.v === o.value));
+  popState.list = list; popState.sel = Math.max(0, popState.list.findIndex(x => x.v === o.value));
   if (q) popState.sel = 0;
   popUl.innerHTML = popState.list.length ? popState.list.map((x, i) => `<li data-i="${i}" class="${i === popState.sel ? 'on' : ''}${x.v === o.value ? ' cur' : ''}">${esc(x.t)}${x.sub ? `<small>${x.sub}</small>` : ''}</li>`).join('') : '<li class="none">Nada coincide</li>';
   const on = popUl.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
@@ -159,10 +162,9 @@ popIn.onkeydown = e => {
   } else if (e.key === 'Enter') { e.preventDefault(); choosePick(popState.sel); }
   else if (e.key === 'Escape') closePick();
 };
-popUl.onmousedown = e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); choosePick(+li.dataset.i); } };
-document.addEventListener('mousedown', e => { if (popState && !pop.contains(e.target) && !popState.host.contains(e.target)) closePick(); });
-addEventListener('resize', () => popState && closePick());
-document.addEventListener('scroll', e => { if (popState && !pop.contains(e.target)) closePick(); }, true);
+popUl.onclick = e => { const li = e.target.closest('li[data-i]'); if (li) choosePick(+li.dataset.i); };
+document.addEventListener('pointerdown', e => { if (popState && !pop.contains(e.target) && !popState.host.contains(e.target)) closePick(); });
+pop.querySelector('.x').onclick = closePick;
 const typeName = t => D.types[t] || t;
 const catName = c => ({ Ph: 'Físico', Sp: 'Especial', St: 'Estado' }[c] || c);
 const moveOpt = x => ({ v: x[0], t: x[1], k: typeName(x[2]) + ' ' + catName(x[3]), sub: `${esc(typeName(x[2]))} · ${catName(x[3])}${x[4] ? ' · ' + x[4] : ''}` });

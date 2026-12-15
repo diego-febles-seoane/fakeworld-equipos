@@ -83,3 +83,10 @@ h3 small { text-transform:none; letter-spacing:0; }
 #pickPop li.on { background:var(--panel2); outline:1px solid var(--line); }
 #pickPop li.cur { font-weight:600; }
 #pickPop li.none { color:var(--mut); cursor:default; }
+
+#pickPop .top { display:flex; gap:6px; margin-bottom:6px; }
+#pickPop .top input { margin:0; }
+#pickPop .x { padding:4px 10px; }
+#pickPop.sheet { left:8px !important; right:8px; top:8vh !important; bottom:auto; width:auto !important; }
+#pickPop.sheet ul { max-height:60vh; }
+#pickPop.sheet li { padding:11px 10px; }
